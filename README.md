@@ -136,11 +136,3 @@ TradingBot/
 ## Safety
 
 This project is intended for **Futures Testnet** with **test funds**. It does **not** switch to live futures by default.
-
-## GitHub
-
-Do not commit **`.env`**. Commit **`.env.example`** with empty placeholders. Add your submission log files under **`logs/`** after successful runs.
-
-## License
-
-Task submission — use as needed for the application process.
