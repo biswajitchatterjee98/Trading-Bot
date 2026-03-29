@@ -1,119 +1,112 @@
-# Binance Futures Testnet — simplified trading bot
+# Trading Bot — Binance Futures Testnet (USDT-M)
 
-Small Python CLI for placing **USDT-M** orders on **Binance Futures Testnet**, with a separated API layer, file logging, and input validation.
+Python CLI that places **USDT-M perpetual** orders on **Binance Futures Testnet** via [`python-binance`](https://github.com/sammchardy/python-binance) with **`testnet=True`** (REST base: `https://testnet.binancefuture.com/fapi`).
 
-## Prerequisites
+## Features
 
-- Python 3.10+ (3.x as required by the brief)
-- **Futures testnet API credentials** that authenticate against the USDT-M futures testnet REST API (see below)
+- **Order types:** `MARKET`, `LIMIT`, and bonus **`STOP`** (stop-limit)
+- **Sides:** `BUY`, `SELL`
+- **Layers:** `trading_bot/bot/` (client, orders, validation, logging) and `trading_bot/cli.py` (CLI only)
+- **Logging:** API request/response and errors to a log file (default `logs/trading_bot.log`) and the console
+- **Input validation** before any network call
 
-The app uses `python-binance` with **`testnet=True`**. Requests are signed against the futures testnet REST base path: **`https://testnet.binancefuture.com/fapi`** (as in the assignment brief).
+## Requirements
 
-## Getting API keys (browser vs API)
+- Python **3.10+**
+- Dependencies: see `requirements.txt` (`python-binance`, `python-dotenv`)
 
-Binance often **redirects** opening [testnet.binancefuture.com](https://testnet.binancefuture.com) in a browser to **Demo Trading** on **`demo.binance.com`**. That is normal: the **marketing / web UI** and the **programmatic testnet `fapi` host** are not the same page.
+## API credentials
 
-**Typical flow today:**
+Create **system-generated (HMAC)** keys with **Futures** permission:
 
-1. Ensure you are logged into Binance in the browser.
-2. Use **Demo Trading** if prompted: click **Start demo trading** and accept the demo terms until setup finishes (otherwise you may loop on the landing page).
-3. Open **API Management on the demo domain**, for example:
-   - [https://demo.binance.com/en/my/settings/api-management](https://demo.binance.com/en/my/settings/api-management)  
-   If that does not load, try the same path on **`demo.binance.info`** (some regions use it).
-4. Click **Create API**, choose **System generated** (HMAC): you receive an **API Key** and **Secret Key**.
-5. Enable **Futures** / contract permissions as offered; avoid **Withdraw** unless you have a specific need (not required for this task).
-6. Copy both values into **`.env`** (see Setup). The secret is often shown **once**—if you lose it, create a new key.
+1. Log in at Binance and open **Demo Trading** if you use the demo flow (**Start demo trading** and accept terms when asked).
+2. Open **API Management** on the demo site, e.g.  
+   [demo.binance.com/.../api-management](https://demo.binance.com/en/my/settings/api-management)  
+   (same path on `demo.binance.info` if your region uses it.)
 
-**Do not use** keys from **main** Binance **binance.com → Account → API Management** for this project: those are for **live** trading. They usually fail here with errors like **`-2015 Invalid API-key, IP, or permissions`** because this bot talks to **testnet `fapi`**, not production.
+Opening [testnet.binancefuture.com](https://testnet.binancefuture.com) in a browser may **redirect** to Demo Trading; that does not change the **programmatic** testnet `fapi` host the library uses.
 
-## Setup
+Use keys from this **demo / testnet** flow—not from **binance.com → Account → API Management** for **live** trading, which targets production APIs.
+
+## Installation
 
 ```bash
 cd TradingBot
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env: BINANCE_API_KEY=... and BINANCE_API_SECRET=... (no spaces around '=')
 ```
 
-- **`.env`** holds real secrets and is **gitignored**—do not commit it.
-- **`.env.example`** stays **empty** (placeholders only) for GitHub.
+Edit **`.env`**:
 
-The CLI loads **`.env`** from the current working directory before reading credentials (run commands from the `TradingBot` folder).
+```env
+BINANCE_API_KEY=your_key_here
+BINANCE_API_SECRET=your_secret_here
+```
 
-## Real money / fees
+No spaces around `=`. **`.env`** is gitignored; keep **`.env.example`** without real secrets for the repo.
 
-**With this repository as shipped:** there are **no real debits** from your bank or spot wallet. All orders go to **Futures Testnet** (`testnet=True`), which uses **test balances** only.
+Run CLI commands from the **`TradingBot`** directory so imports and `.env` resolve.
 
-**If you ever** point the client at **live** futures (`testnet=False` / production `fapi`) and use **live** API keys, then trades and fees are **real**. This repo does not enable that path by default.
+## Usage
 
-## How to run
+```text
+python -m trading_bot.cli --symbol SYMBOL --side BUY|SELL --type MARKET|LIMIT|STOP --quantity QTY [--price PRICE] [--stop-price STOP] [--log-file PATH] [--api-key ...] [--api-secret ...] [--no-dotenv]
+```
 
-From the `TradingBot` directory (so imports resolve):
+| Argument | Required | Description |
+|----------|----------|-------------|
+| `--symbol` | Yes | e.g. `BTCUSDT` |
+| `--side` | Yes | `BUY` or `SELL` |
+| `--type` | Yes | `MARKET`, `LIMIT`, or `STOP` |
+| `--quantity` | Yes | Order size (base asset, as a decimal string) |
+| `--price` | For `LIMIT` and `STOP` | Limit price |
+| `--stop-price` | For `STOP` | Trigger price |
+| `--log-file` | No | Default: `logs/trading_bot.log` |
+| `--api-key` / `--api-secret` | No | Override env vars |
+| `--no-dotenv` | No | Skip loading `.env` |
 
-**Minimum notional:** On many symbols (including `BTCUSDT`) the testnet enforces a **minimum order value of about 100 USDT** (`notional = quantity × price`). If you see **`-4164`**, increase `--quantity` (for MARKET, notional uses the market price) or pick a limit price so `quantity × price ≥ 100`.
+### Examples
+
+**Market**
 
 ```bash
 python -m trading_bot.cli --symbol BTCUSDT --side BUY --type MARKET --quantity 0.002
 ```
 
-### Limit order
+**Limit** (`timeInForce` is `GTC`)
 
 ```bash
 python -m trading_bot.cli --symbol BTCUSDT --side BUY --type LIMIT --quantity 0.002 --price 50000
 ```
 
-### Bonus: stop-limit (`STOP`)
-
-Uses the futures **STOP** type (stop-limit). Requires both trigger and limit prices:
+**Stop-limit (bonus)**
 
 ```bash
 python -m trading_bot.cli --symbol BTCUSDT --side SELL --type STOP --quantity 0.002 \
   --stop-price 51000 --price 50900
 ```
 
-### Logging
+Choose **quantity** and **limit price** so they satisfy the exchange **minimum notional** and **step size** for that symbol, and ensure your **USDT-M futures** test wallet has enough **margin** for the order (fund or transfer test USDT in the Demo Trading UI as needed).
 
-- Default log file: `logs/trading_bot.log`
-- Override: `--log-file path/to/custom.log`
-- You may pass credentials via `--api-key` / `--api-secret` instead of `.env` (avoid shell history on shared machines).
+## Output
 
-### Disable `.env` loading
+The CLI prints an **order request summary**, then key fields from the API response (`orderId`, `status`, `executedQty`, `avgPrice`, etc. when present), and a **success** or **failure** message. Details are also written to the log file.
 
-```bash
-python -m trading_bot.cli --no-dotenv ...
-```
+## Assignment deliverables
 
-## Deliverable: log files
+Include in your submission:
 
-The assignment asks for logs from at least one **MARKET** and one **LIMIT** run.
-
-1. Run a market order and a limit order successfully (use small size on testnet).
-2. Commit the resulting files, for example:
-   - `logs/market_order.log` — use `--log-file logs/market_order.log` for the market run
-   - `logs/limit_order.log` — use `--log-file logs/limit_order.log` for the limit run
-
-Example:
+- Source code, **`README.md`**, **`requirements.txt`**
+- Log files from at least one successful **MARKET** and one **LIMIT** run (e.g. separate `--log-file` paths):
 
 ```bash
 python -m trading_bot.cli --log-file logs/market_order.log --symbol BTCUSDT --side BUY --type MARKET --quantity 0.002
 python -m trading_bot.cli --log-file logs/limit_order.log --symbol BTCUSDT --side BUY --type LIMIT --quantity 0.004 --price 30000
 ```
 
-Adjust symbol, side, quantity, and limit price to whatever your testnet filters and balance allow.
-
-## Troubleshooting
-
-| Symptom | Likely cause |
-|--------|----------------|
-| **`-2015` Invalid API-key** | Keys from **live** binance.com API Management, IP whitelist blocking your PC, or futures permission off for that key. Use keys from **demo** API Management (see above). |
-| **`-4164` (notional too small)** | Order value in USDT is below the symbol minimum (often **100 USDT** on testnet). Increase quantity or limit price so **quantity × price** meets the minimum. |
-| **`-2019` Margin is insufficient** | Your **USDT-M futures** test wallet does not have enough **available margin**. In **Demo Trading**, transfer or claim **test USDT** into the **USDT-M Futures** wallet (or raise leverage in the UI to reduce margin per order). |
-| **Other filter / precision errors** | Wrong step size or tick size; check `futures_exchange_info` for the symbol on testnet. |
-| **Missing API credentials** | Run from `TradingBot` with a filled **`.env`**, or pass `--api-key` / `--api-secret`. |
-
-If your keys only ever work against **Binance Demo FAPI** (`demo-fapi.binance.com`) and never against testnet `fapi`, you would need to change the client to use **`demo=True`** in `python-binance` instead of **`testnet=True`**—that is a different environment than this README’s default.
+Adjust symbol, side, quantity, and price to match your account and instrument rules.
 
 ## Project layout
 
@@ -121,30 +114,32 @@ If your keys only ever work against **Binance Demo FAPI** (`demo-fapi.binance.co
 TradingBot/
   trading_bot/
     bot/
-      client.py          # Binance client factory (testnet) + response helpers
-      orders.py          # futures order placement + logging
-      validators.py      # CLI input validation
-      logging_config.py
-    cli.py               # argparse entrypoint
+      __init__.py
+      client.py           # Client factory (testnet), response formatting
+      orders.py           # Order placement + logging
+      validators.py       # CLI input validation
+      logging_config.py   # File + console logging
+    cli.py                # Entry point (argparse)
   logs/
   requirements.txt
-  README.md
   .env.example
+  README.md
 ```
 
 ## Assumptions
 
-- **USDT-M perpetuals only**; symbols are validated as `*USDT` (e.g. `BTCUSDT`).
-- **Futures testnet (`testnet=True`) only**; no mainnet switch in this repo.
+- **USDT-M** symbols only; validated as `*USDT` (e.g. `BTCUSDT`).
+- **Testnet only** in this repo (`testnet=True`); no mainnet toggle.
 - **LIMIT** orders use `timeInForce=GTC`.
-- **python-binance** may route conditional types (e.g. `STOP`) to the futures algo order endpoint; behavior depends on the installed library version.
+- Conditional futures types (e.g. `STOP`) follow the behavior of your installed **`python-binance`** version (may use the algo order endpoint).
 
-## Publishing to GitHub
+## Safety
 
-1. Create a new repository (no secrets).
-2. Do **not** commit **`.env`** (it is gitignored).
-3. Add your two log files under `logs/` after successful testnet runs.
-4. Push this `TradingBot` folder (or its contents as the repo root, your choice).
+This project is intended for **Futures Testnet** with **test funds**. It does **not** switch to live futures by default.
+
+## GitHub
+
+Do not commit **`.env`**. Commit **`.env.example`** with empty placeholders. Add your submission log files under **`logs/`** after successful runs.
 
 ## License
 
