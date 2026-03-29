@@ -1,0 +1,65 @@
+2026-03-30 01:09:56 | WARNING | __main__ | Validation failed: symbol must look like a USDT-M perpetual (e.g. BTCUSDT), uppercase letters/digits ending in USDT.
+2026-03-30 01:10:03 | WARNING | __main__ | Validation failed: price is required for LIMIT orders.
+2026-03-30 02:12:04 | INFO | trading_bot.bot.client | Futures testnet client initialized (testnet=True).
+2026-03-30 02:12:04 | INFO | trading_bot.bot.orders | Order request: {"quantity": "0.001", "side": "BUY", "symbol": "BTCUSDT", "type": "MARKET"}
+2026-03-30 02:12:04 | ERROR | trading_bot.bot.orders | Binance API error: code=-2015 msg=Invalid API-key, IP, or permissions for action
+2026-03-30 02:12:04 | ERROR | __main__ | Order placement failed
+Traceback (most recent call last):
+  File "/Users/biswajit/Documents/Assignments/TradingBot/trading_bot/cli.py", line 110, in main
+    raw = place_futures_order(client, params)
+  File "/Users/biswajit/Documents/Assignments/TradingBot/trading_bot/bot/orders.py", line 48, in place_futures_order
+    result = client.futures_create_order(**payload)
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 7951, in futures_create_order
+    return self._request_futures_api("post", "order", True, data=params)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 144, in _request_futures_api
+    return self._request(method, uri, signed, force_params, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 107, in _request
+    return self._handle_response(self.response)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 116, in _handle_response
+    raise BinanceAPIException(response, response.status_code, response.text)
+binance.exceptions.BinanceAPIException: APIError(code=-2015): Invalid API-key, IP, or permissions for action
+2026-03-30 02:26:52 | INFO | trading_bot.bot.client | Futures testnet client initialized (testnet=True).
+2026-03-30 02:26:52 | INFO | trading_bot.bot.orders | Order request: {"quantity": "0.001", "side": "BUY", "symbol": "BTCUSDT", "type": "MARKET"}
+2026-03-30 02:26:53 | ERROR | trading_bot.bot.orders | Binance API error: code=-4164 msg=Order's notional must be no smaller than 100 (unless you choose reduce only).
+2026-03-30 02:26:53 | ERROR | __main__ | Order placement failed
+Traceback (most recent call last):
+  File "/Users/biswajit/Documents/Assignments/TradingBot/trading_bot/cli.py", line 110, in main
+    raw = place_futures_order(client, params)
+  File "/Users/biswajit/Documents/Assignments/TradingBot/trading_bot/bot/orders.py", line 48, in place_futures_order
+    result = client.futures_create_order(**payload)
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 7951, in futures_create_order
+    return self._request_futures_api("post", "order", True, data=params)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 144, in _request_futures_api
+    return self._request(method, uri, signed, force_params, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 107, in _request
+    return self._handle_response(self.response)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 116, in _handle_response
+    raise BinanceAPIException(response, response.status_code, response.text)
+binance.exceptions.BinanceAPIException: APIError(code=-4164): Order's notional must be no smaller than 100 (unless you choose reduce only).
+2026-03-30 02:27:51 | INFO | trading_bot.bot.client | Futures testnet client initialized (testnet=True).
+2026-03-30 02:27:51 | INFO | trading_bot.bot.orders | Order request: {"quantity": "0.002", "side": "BUY", "symbol": "BTCUSDT", "type": "MARKET"}
+2026-03-30 02:27:52 | ERROR | trading_bot.bot.orders | Binance API error: code=-2019 msg=Margin is insufficient.
+2026-03-30 02:27:52 | ERROR | __main__ | Order placement failed
+Traceback (most recent call last):
+  File "/Users/biswajit/Documents/Assignments/TradingBot/trading_bot/cli.py", line 110, in main
+    raw = place_futures_order(client, params)
+  File "/Users/biswajit/Documents/Assignments/TradingBot/trading_bot/bot/orders.py", line 48, in place_futures_order
+    result = client.futures_create_order(**payload)
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 7951, in futures_create_order
+    return self._request_futures_api("post", "order", True, data=params)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 144, in _request_futures_api
+    return self._request(method, uri, signed, force_params, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 107, in _request
+    return self._handle_response(self.response)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/biswajit/Documents/Assignments/TradingBot/.venv/lib/python3.13/site-packages/binance/client.py", line 116, in _handle_response
+    raise BinanceAPIException(response, response.status_code, response.text)
+binance.exceptions.BinanceAPIException: APIError(code=-2019): Margin is insufficient.
